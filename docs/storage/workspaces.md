@@ -309,6 +309,20 @@ To give someone outside your lab access, use `ws_share`. Only the workspace owne
 !!! note "Files written by others count against your lab's quota"
     Files that people you shared with create in your workspace are stored in your lab's scratch space and count against your lab's scratch quota. They own those files. If you stop sharing and see `Operation not permitted` for some files, those files belong to someone else. Contact <help-rcc@mcw.edu> if you need them changed.
 
+## When a Lab's Account Is Disabled
+
+When a PI leaves MCW or a lab's RCC account is closed, RCC disables the lab's group. The lab's workspaces are not deleted right away. The lab is retired in steps, so nobody loses data by surprise:
+
+1. **No new workspaces.** Nobody can create a new workspace in the lab. `ws_allocate` says the lab `is being retired`, and the Workspace Dashboard shows a banner instead of the **New workspace** button.
+2. **Existing workspaces keep working.** The PI and lab members can still use, extend, share, release and restore their workspaces, even though the lab group is disabled. The usual limits apply: {{ ws_extend_rule }}
+3. **An email from RCC.** The PI gets a list of all the lab's workspaces. Each lab member gets a list of their own. The list gives each workspace's expiration date, the date it will be deleted, and the date by which all of the lab's scratch data will be gone if nothing is extended. Reply to the email to open a ticket with RCC.
+4. **Deletion.** Each workspace expires on its own date and is kept for the 14-day grace period, like any other workspace. After the last one is gone, RCC removes the lab from workspaces and makes `/scratch/g/pi_netid` read-only.
+
+!!! tip "Copy what you need to keep"
+    Scratch is not long-term storage. Before the dates in the email, copy any results you need to your own lab's [group storage](rcc-storage.md#group), or ask the PI or RCC where the data should go.
+
+If the PI comes back, or the lab's account is turned on again, the lab's scratch space is set up again. Contact RCC if a lab was disabled by mistake.
+
 ## Using Workspaces in Jobs
 
 Create the workspace on a login node before you submit a job, and copy your input data into it. `ws_find` prints the path of a workspace, so you do not need to type it:
@@ -352,6 +366,7 @@ See [Using Data in a Job](../cluster/jobs/storage-job.md) for more.
 | A workspace expired or was released and you need the data  | Restore it within 14 days. See [Restore a Workspace](#restore-a-workspace).                                                                                                                                                  |
 | `ws_restore` does not work                                 | Create the new workspace first. Then copy the old name exactly as `ws_restore -l` shows it. Do not use the name from `ws_list`. Answer the quick question that appears.                                                      |
 | Someone you shared with cannot find your workspace         | Send them the full path from `ws_list`. They cannot list your lab folder, so they need the exact path. Run `ws_share list myproject` to confirm they are listed.                                                             |
+| `lab ... is being retired` from `ws_allocate`              | The lab's account was disabled, so new workspaces can't be created there. You can still extend your existing ones. See [When a Lab's Account Is Disabled](#when-a-labs-account-is-disabled).                                 |
 | `JOB REJECTED: workspace ... expires on ...` from `sbatch` | The job would still be running when the workspace expires. Follow one of the fixes in the message. See [Job Time Limits and Workspace Expiration](../cluster/jobs/running-jobs.md#job-time-limits-and-workspace-expiration). |
 | `JOB REJECTED: ... workspace that expired or was released` | Restore the workspace with the steps in the message, then submit from the restored workspace.                                                                                                                                |
 | `WORKSPACE NOTICE: ... expires in N days`                  | Your job was accepted. Extend the workspace when you can, or copy what you need to group storage.                                                                                                                            |
