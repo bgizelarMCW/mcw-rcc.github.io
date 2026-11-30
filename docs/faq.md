@@ -131,7 +131,7 @@
     Your home directory limit cannot be increased. Your scratch directory limit may be increased upon request, but this is subject to availability. Your `/group` Research Group Storage directory may be increased by [purchasing additional space](storage/paid-storage.md).
 
 ??? question "Why can't I save files in `/scratch/g/pi_netid`?"
-    Once your lab has moved to workspaces, scratch is organized into [workspaces](storage/workspaces.md). Create one with `ws_allocate myproject` and save your files there. The lab folder itself only holds workspaces.
+    Scratch is organized into [workspaces](storage/workspaces.md). Create one with `ws_allocate myproject` and save your files there. The lab folder itself only holds workspaces.
 
 ??? question "My workspace is about to expire. How do I keep my data?"
     {{ ws_extend_rule }} Run `ws_extend myproject 60`. Otherwise copy the data you want to keep to `/group`, or move it to a new workspace. If it already expired, you can restore it for 14 days. See [Workspaces](storage/workspaces.md).
