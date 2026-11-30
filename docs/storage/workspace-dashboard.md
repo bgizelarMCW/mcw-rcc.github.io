@@ -174,7 +174,7 @@ On the command line, `ws_restore` asks a quick question to check you are a perso
 | Message or problem                                            | What to do                                                                                                                    |
 |---------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
 | The **Workspaces** menu or tile is missing                    | Reload the OnDemand page. If it is still missing, log out of OnDemand and log back in.                                        |
-| "None of your labs use workspaces yet"                        | Your lab does not use workspaces yet. Use `/scratch/g/pi_netid` from the **Files** menu until it moves on April 13, 2027.    |
+| "None of your labs use workspaces yet"                        | Your lab does not use workspaces yet. Use `/scratch/g/pi_netid` from **Files** until it moves on April 13, 2027.              |
 | A lab you just joined is missing, or "not currently a member" | Log out of OnDemand and log back in, so your new group membership is picked up.                                               |
 | "This page had expired, so nothing was changed"               | The page was open for a long time. Nothing was changed. Try again.                                                            |
 | "can not be extended yet"                                     | It is too early to extend. The card shows the first date you can. Your extension was not used.                                |
