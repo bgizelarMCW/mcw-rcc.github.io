@@ -14,7 +14,7 @@ The dashboard runs the same `ws_*` commands described in the [Scratch Workspaces
 
 If you belong to more than one lab, buttons with your labs' names appear above the tabs. Click a lab to switch to it. Everything on the page applies to the lab that is highlighted.
 
-If your lab has not moved to workspaces yet, the dashboard says so. Keep using your lab's regular `/scratch/g/pi_netid` folder from the **Files** menu until RCC lets your lab know it is moving. A few labs keep a regular folder for good; the dashboard lists those as *Staying on a regular /scratch/g folder*.
+If one of your labs does not use workspaces yet, the dashboard says so. Open that lab's regular `/scratch/g/pi_netid` folder from the **Files** menu instead. RCC will move all labs to workspaces on April 13, 2027, and you will get an email when your lab is moved.
 
 ![Workspace Dashboard, My workspaces tab](../_static/img/wsd-overview.png){ width="640" }
 
@@ -174,7 +174,7 @@ On the command line, `ws_restore` asks a quick question to check you are a perso
 | Message or problem                                            | What to do                                                                                                                    |
 |---------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
 | The **Workspaces** menu or tile is missing                    | Reload the OnDemand page. If it is still missing, log out of OnDemand and log back in.                                        |
-| "None of your labs use workspaces yet"                        | Your lab has not moved to workspaces. Keep using `/scratch/g/pi_netid` from the **Files** menu.                               |
+| "None of your labs use workspaces yet"                        | Your lab does not use workspaces yet. Use `/scratch/g/pi_netid` from **Files** until it moves on April 13, 2027.              |
 | A lab you just joined is missing, or "not currently a member" | Log out of OnDemand and log back in, so your new group membership is picked up.                                               |
 | "This page had expired, so nothing was changed"               | The page was open for a long time. Nothing was changed. Try again.                                                            |
 | "can not be extended yet"                                     | It is too early to extend. The card shows the first date you can. Your extension was not used.                                |

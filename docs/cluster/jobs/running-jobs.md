@@ -467,7 +467,7 @@ To simplify the process, use the `maxwalltime` command, which provides the maxim
 
 Workspaces expire, and an expired workspace is removed even if a job is still using it. To protect your jobs, the scheduler checks the workspace a job will run in when you submit it. It works much like a [maintenance window](#job-scheduling-and-maintenance): a job is only accepted if it can finish in time.
 
-The check looks at the folder you submit from (or `#SBATCH --chdir`), and at any workspace your job script names with a full `/scratch/g/...` path or with `ws_find -F lab_PI_NetID myproject`. If the script builds the path from a variable, or uses `ws_find` without `-F`, the check cannot see it, so use the `-F` form in job scripts. Jobs that do not use `/scratch/g` are not checked, and neither are labs that have not moved to workspaces yet.
+The check looks at the folder you submit from (or `#SBATCH --chdir`), and at any workspace your job script names with a full `/scratch/g/...` path or with `ws_find -F lab_PI_NetID myproject`. If the script builds the path from a variable, or uses `ws_find` without `-F`, the check cannot see it, so use the `-F` form in job scripts. Jobs that do not use `/scratch/g` are not checked, and neither are labs that do not use workspaces.
 
 | Situation                                                           | What happens                                    |
 |---------------------------------------------------------------------|-------------------------------------------------|
