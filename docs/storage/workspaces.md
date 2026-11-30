@@ -309,6 +309,29 @@ To give someone outside your lab access, use `ws_share`. Only the workspace owne
 !!! note "Files written by others count against your lab's quota"
     Files that people you shared with create in your workspace are stored in your lab's scratch space and count against your lab's scratch quota. They own those files. If you stop sharing and see `Operation not permitted` for some files, those files belong to someone else. Contact <help-rcc@mcw.edu> if you need them changed.
 
+## When Your Lab Moves to Workspaces
+
+RCC moves each lab's scratch folder to workspaces on a set day. You get emails before and after, at your MCW address:
+
+1. **About 45 days before:** the date, the new path, your lab's size, and what you can do now.
+2. **About 7 days before:** a short reminder. The cluster has a scheduled maintenance window that day, and no jobs run during it. Any of your lab's jobs still waiting in the queue when the window starts are cancelled, because they would use the old paths.
+3. **On the day, when it is done:** the new path, the date the folder expires, and any of your queued jobs that were cancelled.
+
+Nothing is deleted on that day. Everything in `/scratch/g/pi_netid` is moved into one workspace owned by the PI, `/scratch/g/pi_netid/pi_netid-migrated`. Your files keep their place inside it, one level down: `/scratch/g/pi_netid/myproject` becomes `/scratch/g/pi_netid/pi_netid-migrated/myproject`.
+
+That workspace works like any other: it expires after 60 days, can be extended once by anyone in the lab, and is deleted 14 days after it expires. {{ ws_migrated_reminder }} Copy what you want to keep to your lab's [group storage](rcc-storage.md#group), move what you are still working on into a workspace of your own (a move inside `/scratch` is instant), and delete the rest.
+
+### After Your Lab Moves: Things That Still Use the Old Path
+
+Anything that names `/scratch/g/pi_netid/folder` now needs `/scratch/g/pi_netid/pi_netid-migrated/folder`, or the path of your new workspace. Check:
+
+- **Job scripts:** `cd` lines, `--chdir`, `-o` and `-e`, and input and output paths.
+- **Python virtual environments and conda environments in scratch:** they stop working when moved and need to be rebuilt. Jupyter kernels in Open OnDemand that use them stop working too.
+- **Nextflow and Snakemake:** work folders and configs. A run that was in progress cannot be resumed with `-resume`. Start it again.
+- **Settings in your home folder** that point to scratch, such as `~/.bashrc`, `~/.condarc` and `~/.Renviron`.
+- **Shortcuts (symbolic links)** to the old path, including ones in your home folder.
+- **People outside your lab** who read your files in scratch. They no longer can. [Share a workspace](#share-a-workspace) with them instead.
+
 ## When a Lab's Account Is Disabled
 
 When a PI leaves MCW or a lab's RCC account is closed, RCC disables the lab's group. The lab's workspaces are not deleted right away. The lab is retired in steps, so nobody loses data by surprise:
