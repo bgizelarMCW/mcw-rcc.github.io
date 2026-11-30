@@ -2,7 +2,7 @@
 
 Research Computing uses scheduled maintenance windows to perform upgrades and general upkeep of all systems. While every effort will be made to adhere to the published schedule, dates and times may change.
 
-## 2026 Schedule
+## 2027 Schedule
 
 - January 12, 2027 8AM-5PM
 - April 13, 2027 8AM-5PM
