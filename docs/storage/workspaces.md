@@ -4,6 +4,8 @@ Scratch storage is organized into workspaces. A workspace is a folder with an ex
 
 Your lab's scratch space is `/scratch/g/pi_netid`, where `pi_netid` is your PI's MCW username. You do not save files directly in that folder. You create a workspace inside it and work there.
 
+RCC will move all labs to workspaces on April 13, 2027. You will get an email when your lab is moved.
+
 ## Workspace Dashboard in Open OnDemand
 
 Prefer clicking to typing? The **Workspace Dashboard** does everything on this page in your web browser. It is the easiest way to manage your workspaces, and it runs the same `ws_*` commands for you, as you. A workspace you create in the dashboard shows up in `ws_list`, and one you create on the command line shows up in the dashboard.
