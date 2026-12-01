@@ -14,6 +14,9 @@ The MATLAB Parallel Server software is an extension of the Parallel Computing To
 
 MATLAB requires that your client version must match a Parallel Server version on the cluster. We do not support A versions, including anything newer than {{ version }}. While we will attempt to support several previous B versions, we strongly suggest to use {{ version }}.
 
+!!! warning "Using MATLAB R2025b?"
+    R2025b is supported, but the {{ version }} plugin will not import into it. Download the [R2025b plugin files](https://mcw0.sharepoint.com/:u:/s/RCCAdminSite/IQCpNW_PRzCCRrlmNLdL-BfuAW1UXsrWcR41msHxg8O9I-k?e=PBHduw){:target="_blank"} instead, and use the `matlab-parallel-slurm-plugin-R2025b` folder in the steps below.
+
 ### Download Plugin Files
 
 Download the [scheduler plugin files](https://mcw0.sharepoint.com/:u:/s/RCCAdminSite/IQBJj0bn_OCHT6YDkXgdmteuAXXRHiUaaYEsKz1YN1zWLhs){:target="_blank"} that help connect your MATLAB client to the HPC cluster. Unzip and save the folder `matlab-parallel-slurm-plugin-{{ version }}` to a location of your choice. Please note, this folder should be saved in a location that will not be moved or erased.
