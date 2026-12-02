@@ -461,7 +461,7 @@ To make the job run, resubmit your job with a walltime request that ensures the 
 To simplify the process, use the `maxwalltime` command, which provides the maximum walltime request that will also allow your job to run before maintenance.
 
 !!! info
-    Please note, RCC schedules maintenance windows every first Wednesday of the month from 9PM-12AM.
+    Please note, RCC maintenance occurs every three months between 8AM-5PM. Please see the [maintenance schedule](../../maintenance.md#2027-schedule) for specific dates and times.
 
 ## Job Time Limits and Workspace Expiration
 
