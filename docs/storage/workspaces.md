@@ -1,5 +1,10 @@
 # Scratch Workspaces
 
+<!-- JUNE 2027 WIPE NOTICE: remove after scratch is rebuilt -->
+!!! danger "All of /scratch is erased on Tuesday, June 8, 2027"
+    **All of /scratch is erased on Tuesday, June 8, 2027.** On April 13, 2027 every lab moves to workspaces. On June 8, 2027 every file on /scratch is deleted, including moved folders and any new workspaces, while the scratch file system is rebuilt. Copy what you need to /group or another location of your choice before June 8, 2027.
+<!-- END JUNE 2027 WIPE NOTICE -->
+
 Scratch storage is organized into workspaces. A workspace is a folder with an expiration date. You create one for each job or analysis, work in it, and release it when you are done. RCC cleans up expired workspaces automatically, which keeps scratch available for everyone.
 
 Your lab's scratch space is `/scratch/g/pi_netid`, where `pi_netid` is your PI's MCW username. You do not save files directly in that folder. You create a workspace inside it and work there.
