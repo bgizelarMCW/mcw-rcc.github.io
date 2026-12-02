@@ -1,8 +1,8 @@
 # Workspace Dashboard
 
 <!-- JUNE 2027 WIPE NOTICE: remove after scratch is rebuilt -->
-!!! danger "All of /scratch is erased on Tuesday, June 8, 2027"
-    **All of /scratch is erased on Tuesday, June 8, 2027.** On April 13, 2027 every lab moves to workspaces. On June 8, 2027 every file on /scratch is deleted, including moved folders and any new workspaces, while the scratch file system is rebuilt. Copy what you need to /group or another location of your choice before June 8, 2027.
+!!! danger "All of /scratch is erased on Tuesday, July 13, 2027"
+    **All of /scratch is erased on Tuesday, July 13, 2027.** On April 13, 2027 every lab moves to workspaces. On July 13, 2027 every file on /scratch is deleted, including moved folders and any new workspaces, while the scratch file system is rebuilt. Copy what you need to /group or another location of your choice before July 13, 2027.
 <!-- END JUNE 2027 WIPE NOTICE -->
 
 The **Workspace Dashboard** is a page in [Open OnDemand](../cluster/access/ondemand.md) for managing your [scratch workspaces](workspaces.md) in your web browser. You can create, extend, share, release, and restore workspaces with a few clicks, with no command line needed.
