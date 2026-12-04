@@ -66,8 +66,8 @@ The buttons on the card:
 
 ![New workspace form](../_static/img/wsd-new.png){ width="560" }
 
-!!! note "Decide on reminders now"
-    Reminders can only be turned on or off for free when you create a workspace. Changing this later uses the workspace's one extension. See [Get an Expiration Reminder](workspaces.md#get-an-expiration-reminder).
+!!! note "Changed your mind?"
+    You can turn reminders on or off later without using your extension. See [Get an Expiration Reminder](workspaces.md#get-an-expiration-reminder).
 
 !!! note "Labs being retired"
     If your lab's account was disabled, the dashboard still shows the lab and your workspaces, with a banner saying the lab is being retired. You can't create new workspaces there, but you can extend, share, release and restore the ones you have. See [When a Lab's Account Is Disabled](workspaces.md#when-a-labs-account-is-disabled).

@@ -105,11 +105,7 @@ ws_allocate --private myproject
 
 ### Get an Expiration Reminder
 
-Every new workspace gets expiration reminders by default. Starting 7 days before the workspace expires, a reminder is sent to your MCW email address every night until the workspace expires or you extend it. `ws_allocate` tells you when the reminders start:
-
-```text
-info: reminder email will be sent 7 days before expiry (-r 0 turns it off)
-```
+Every workspace gets expiration reminders by default. Starting 7 days before the workspace expires, a reminder is sent to your MCW email address every night until the workspace expires or you extend it.
 
 To choose a different number of days, add `-r` (days before expiration). To send the reminders to another address, add `-m`:
 
@@ -117,16 +113,20 @@ To choose a different number of days, add `-r` (days before expiration). To send
 ws_allocate -r 3 -m username@mcw.edu myproject
 ```
 
-To create a workspace without reminders, use `-r 0`:
+To create a workspace without reminders, use `--no-reminder`:
 
 ```bash
-ws_allocate -r 0 myproject
+ws_allocate --no-reminder myproject
 ```
 
-A workspace shorter than 8 days gets its reminders starting one day after it is created. A 1-day workspace gets none.
+You can change this later on an existing workspace. It does not use your extension and does not change the expiration date:
 
-!!! warning "Choose now: changing the reminder later uses your extension"
-    Reminders are set when you create a workspace, or when you extend it. Adding, changing, or turning off a reminder on an existing workspace counts as your one extension. If you want to keep your extension, decide when you create the workspace.
+```bash
+ws_allocate -x --no-reminder myproject    # turn reminders off
+ws_allocate -x -r 7 myproject             # turn them back on, 7 days before expiration
+```
+
+`ws_list -v myproject` shows `reminder: off`, or the date the reminders start.
 
 ## List Your Workspaces
 
@@ -181,7 +181,7 @@ ws_extend -F lab_pi_netid myproject 60
 - The new expiration date is the number of days you ask for, counted from today.
 - If you ask for fewer days than remain, you are asked to confirm, and the workspace is shortened. Your extension is not used.
 - If you ask for more than 60 days, you are asked whether to continue with 60. In a script or batch job there is no question, and 60 is used with a warning.
-- To add, change, or turn off (`-r 0`) a reminder while extending, use `ws_allocate -x -r 7 -m username@mcw.edu myproject 60`. This uses your extension, so the [extension rule](#when-you-can-extend) applies.
+- To change a reminder without extending, leave out the number of days: `ws_allocate -x -r 7 myproject` or `ws_allocate -x --no-reminder myproject`. This does not use your extension. See [Get an Expiration Reminder](#get-an-expiration-reminder).
 - Check `available extensions` in `ws_list` to see if you have an extension left. When it shows 0, the workspace cannot be extended again.
 - Anyone in your lab can extend a workspace that is shared with the lab, using the owner's username. For example, to extend `myproject` owned by `jdoe`: `ws_allocate -x -F lab_pi_netid -u jdoe myproject 60`. The same rules apply, and it uses the workspace's one extension.
 
@@ -373,7 +373,7 @@ See [Using Data in a Job](../cluster/jobs/storage-job.md) for more.
 | `available extensions : 0`                                 | The workspace was already extended and cannot be extended again. Copy your data to group storage, or create a new workspace.                                                                                                 |
 | Extension did not give you more time                       | An extension counts from today. If you asked for fewer days than remained, the workspace was shortened.                                                                                                                      |
 | ws_extend says the workspace can not be extended yet       | It is too early: less than {{ ws_extend_pct }}% of its lifetime has passed and more than {{ ws_extend_window }} days remain. Run the command again on or after the date it shows. Your extension was not used.               |
-| You did not get an expiration email                        | Check that the workspace was not created with `-r 0` (or with the Dashboard box unticked), and check your spam folder. See [Get an Expiration Reminder](#get-an-expiration-reminder).                                        |
+| You did not get an expiration email                        | Run `ws_list -v` and check its `reminder` line: `off` means reminders were turned off. Also check your spam folder.                                                                                                          |
 | Cannot create files in `/scratch/g/pi_netid`               | Create a workspace with `ws_allocate`, and save files there.                                                                                                                                                                 |
 | A workspace expired or was released and you need the data  | Restore it within 14 days. See [Restore a Workspace](#restore-a-workspace).                                                                                                                                                  |
 | `ws_restore` does not work                                 | Create the new workspace first. Then copy the old name exactly as `ws_restore -l` shows it. Do not use the name from `ws_list`. Answer the quick question that appears.                                                      |
