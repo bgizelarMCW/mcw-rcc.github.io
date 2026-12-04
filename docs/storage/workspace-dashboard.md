@@ -58,16 +58,16 @@ The buttons on the card:
 
 1. Click **+ New workspace**.
 2. Type a **Name**, such as `rnaseq-run2`. The full path is shown to the left of the box. Use letters, numbers, dots, dashes, and underscores.
-3. Choose **How many days**, up to 60.
+3. Choose **How many days**, up to 60. Type a number or use the **−** and **+** buttons. The date the workspace ends is shown under the box.
 4. Leave **Let my lab read and write it** ticked to share it with your lab, which is the usual choice. Untick it to keep the workspace private. You can still share a private workspace with people later.
-5. Optional: tick **Email me before it expires**. Starting the number of days shown next to the box (usually 7) before the workspace expires, you get a reminder at your MCW email address every night until it expires. RCC does not send reminders unless you tick this box.
+5. **Email me before it expires** is ticked for you. Starting the number of days shown next to the box (usually 7) before the workspace expires, you get a reminder at your MCW email address every night until it expires. Untick it if you don't want the reminders.
 6. Optional: add a **Note** to remind you what the workspace is for. It is shown on the card.
 7. Click **Create workspace**.
 
 ![New workspace form](../_static/img/wsd-new.png){ width="560" }
 
-!!! note "Set the reminder now"
-    A reminder can only be added for free when you create a workspace. Adding one later uses the workspace's one extension. See [Get an Expiration Reminder](workspaces.md#get-an-expiration-reminder).
+!!! note "Decide on reminders now"
+    Reminders can only be turned on or off for free when you create a workspace. Changing this later uses the workspace's one extension. See [Get an Expiration Reminder](workspaces.md#get-an-expiration-reminder).
 
 !!! note "Labs being retired"
     If your lab's account was disabled, the dashboard still shows the lab and your workspaces, with a banner saying the lab is being retired. You can't create new workspaces there, but you can extend, share, release and restore the ones you have. See [When a Lab's Account Is Disabled](workspaces.md#when-a-labs-account-is-disabled).
@@ -85,7 +85,7 @@ The **Extend** button on the card tells you where you stand:
 To extend:
 
 1. Click **Extend...** on the card.
-2. Choose the new time left, counted from today. 60 days is the most.
+2. Choose the new time left, counted from today. 60 days is the most. Type a number or use the **−** and **+** buttons. The new end date is shown under the box.
 3. Click **Extend**.
 
 ![Extend form](../_static/img/wsd-extend.png){ width="420" }
@@ -164,7 +164,7 @@ A workspace that expired or was released can be restored for 14 days.
 1. Open the **Recently expired** tab. The **Restorable until** column shows the last day and time you can restore each one. If two entries have the same name, the **Expired or released** time tells them apart.
 2. Click **Restore...** next to the workspace.
 3. Choose where to put the files:
-    - **Into a new workspace named**: type a name. The dashboard creates the workspace for you.
+    - **Into a new workspace named**: type a name. The dashboard creates the workspace for you, with reminder emails on. Untick **Email me ... days before it expires** if you don't want them.
     - **Into my existing workspace**: pick one of your workspaces.
 4. Click **Restore**.
 
