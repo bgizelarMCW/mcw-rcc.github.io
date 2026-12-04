@@ -128,6 +128,13 @@ ws_allocate -x -r 7 myproject             # turn them back on, 7 days before exp
 
 `ws_list -v myproject` shows `reminder: off`, or the date the reminders start.
 
+The reminder email tells you when the workspace expires and what you can do:
+
+- **Extend it**, if it has an extension left. The email has a link that opens the workspace in the [Workspace Dashboard](workspace-dashboard.md#reminder-emails), and the `ws_extend` command to run on a login node.
+- **Stop the reminders** for that workspace, with the same link, or with the `ws_allocate -x --no-reminder` command shown in the email.
+
+In the Workspace Dashboard, each of your workspaces has a **Reminder emails** line with a **Turn off** or **Turn on** link.
+
 ## List Your Workspaces
 
 Run `ws_list`:
@@ -373,6 +380,7 @@ See [Using Data in a Job](../cluster/jobs/storage-job.md) for more.
 | `available extensions : 0`                                 | The workspace was already extended and cannot be extended again. Copy your data to group storage, or create a new workspace.                                                                                                 |
 | Extension did not give you more time                       | An extension counts from today. If you asked for fewer days than remained, the workspace was shortened.                                                                                                                      |
 | ws_extend says the workspace can not be extended yet       | It is too early: less than {{ ws_extend_pct }}% of its lifetime has passed and more than {{ ws_extend_window }} days remain. Run the command again on or after the date it shows. Your extension was not used.               |
+| You get reminder emails you don't want                     | Click the link in the email and choose **Turn off**, or run `ws_allocate -x --no-reminder myproject`. It does not use your extension. |
 | You did not get an expiration email                        | Run `ws_list -v` and check its `reminder` line: `off` means reminders were turned off. Also check your spam folder.                                                                                                          |
 | Cannot create files in `/scratch/g/pi_netid`               | Create a workspace with `ws_allocate`, and save files there.                                                                                                                                                                 |
 | A workspace expired or was released and you need the data  | Restore it within 14 days. See [Restore a Workspace](#restore-a-workspace).                                                                                                                                                  |

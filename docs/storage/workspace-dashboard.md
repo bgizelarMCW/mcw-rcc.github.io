@@ -43,6 +43,7 @@ Each workspace is shown as a card.
 - **Expires**, **Created**, and **Extensions left** come from `ws_list`.
 - **Lab access** shows what your lab can do. *Read and write*, the default, means everyone in your lab can open, add, change, and delete files. *Read only* means your lab can open and copy files, but not change them. *No access* means the workspace is private to you and anyone listed under **Shared with**.
 - **Shared with** lists the people and groups outside your lab that you shared it with, and whether each has *read* or *read/write* access. It is not shown when the workspace is not shared.
+- **Reminder emails**, on your own workspaces, shows whether you get reminder emails and when they start, with a **Turn off** or **Turn on** link. See [Reminder Emails](#reminder-emails).
 
 The buttons on the card:
 
@@ -67,10 +68,23 @@ The buttons on the card:
 ![New workspace form](../_static/img/wsd-new.png){ width="560" }
 
 !!! note "Changed your mind?"
-    You can turn reminders on or off later without using your extension. See [Get an Expiration Reminder](workspaces.md#get-an-expiration-reminder).
+    You can turn reminders on or off later on the workspace's card, without using your extension. See [Reminder Emails](#reminder-emails).
 
 !!! note "Labs being retired"
     If your lab's account was disabled, the dashboard still shows the lab and your workspaces, with a banner saying the lab is being retired. You can't create new workspaces there, but you can extend, share, release and restore the ones you have. See [When a Lab's Account Is Disabled](workspaces.md#when-a-labs-account-is-disabled).
+
+## Reminder Emails
+
+Starting 7 days before a workspace expires, you get a reminder at your MCW email address every night. Each of your workspace cards has a **Reminder emails** line:
+
+- **On, from Dec 7** means the emails start on that date. **On, every night now** means they have started.
+- **Off** means you don't get them for this workspace.
+
+Click **Turn off** or **Turn on** to change it. It saves right away, does not use your extension, and works at any time. You can only change reminders on your own workspaces.
+
+![A workspace card with the Reminder emails line](../_static/img/wsd-reminder.png){ width="480" }
+
+The reminder email has a link to the workspace. Click it, log in to OnDemand if asked, and the dashboard opens with that workspace highlighted. From there you can extend it or turn its reminders off. The email also lists the matching commands for a terminal.
 
 ## Extend a Workspace
 
