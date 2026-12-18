@@ -36,7 +36,7 @@ Download the scheduler plugin files that match your MATLAB client version. These
 
 Unzip and save the `matlab-parallel-slurm-plugin-<version>` folder to a location of your choice, where `<version>` is your MATLAB version (for example, `{{ version }}`). Please note, this folder should be saved in a location that will not be moved or erased.
 
-### Add Startup Script Path
+### Add Startup Script
 
 Select your OS version of the following script and save it as `startup.m` in a location on the MATLAB path that will not be deleted.
 
