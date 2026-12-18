@@ -240,6 +240,11 @@ categories = false
 match_path = "news/posts/.*"
 date_from_meta.as_creation = "date"
 
+[project.plugins.git-revision-date-localized]
+type = "date"
+timezone = "UTC"
+enable_creation_date = false
+
 [project.plugins.redirects.redirect_maps]
 "user-guide/quickstart.md" = "cluster/quickstart.md"
 "user-guide/accounts.md" = "cluster/accounts.md"
