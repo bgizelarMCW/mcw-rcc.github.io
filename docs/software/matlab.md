@@ -43,7 +43,6 @@ Select your OS version of the following script and save it as `startup.m` in a l
 === "MacOS"
     ```matlab
     % startup.m  —  macOS
-    
     pctCluster = '';
     try
         pctDef = parallel.defaultProfile;
@@ -62,7 +61,6 @@ Select your OS version of the following script and save it as `startup.m` in a l
         end
     catch
     end
-   
     if ~isempty(pctCluster)
         try
             [~, pctIf] = system(['/sbin/route -n get ' pctCluster ...
@@ -84,14 +82,12 @@ Select your OS version of the following script and save it as `startup.m` in a l
             warning('startup:pctHostname', 'Could not get client address: %s', err.message);
         end
     end
-
     clear pctDef pctProfiles pctP pctC pctH pctCluster pctIf pctIP err
     ```
 
 === "Linux"
     ```matlab
     % startup.m  —  Linux
-
     pctCluster = '';
     try
         pctDef = parallel.defaultProfile;
@@ -110,7 +106,6 @@ Select your OS version of the following script and save it as `startup.m` in a l
         end
     catch
     end
-
     if ~isempty(pctCluster)
         try
             % - unset LD_LIBRARY_PATH: MATLAB sets it for its own libraries, which
@@ -135,14 +130,12 @@ Select your OS version of the following script and save it as `startup.m` in a l
             warning('startup:pctHostname', 'Could not get client address: %s', err.message);
         end
     end
-
     clear pctDef pctProfiles pctP pctC pctH pctCluster pctCmd pctOut pctTok err
     ```
 
 === "Win11"
     ```matlab
     % startup.m  —  Win11
-
     pctCluster = '';
     try
         pctDef = parallel.defaultProfile;
@@ -161,7 +154,6 @@ Select your OS version of the following script and save it as `startup.m` in a l
         end
     catch
     end
-
     if ~isempty(pctCluster)
         pctSock = [];
         try
@@ -197,7 +189,6 @@ Select your OS version of the following script and save it as `startup.m` in a l
             warning('startup:pctHostname', 'Could not get client address for %s: %s', pctCluster, err.message);
         end
     end
-
     clear pctDef pctProfiles pctP pctC pctH pctCluster pctIP pctEP pctAddrs pctN pctSock err
     ```
 
