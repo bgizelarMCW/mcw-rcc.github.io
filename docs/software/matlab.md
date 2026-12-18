@@ -1,5 +1,10 @@
 ---
 version: R2026b
+versions:
+  - version: R2026b
+    url: https://mcw0.sharepoint.com/:u:/s/RCCAdminSite/IQBG9664I_O8RK_LpPoB-pKvAexgOMWun7cVYlJ9THacdLA?e=HjvoiD
+  - version: R2025b
+    url: https://mcw0.sharepoint.com/:u:/s/RCCAdminSite/IQCpNW_PRzCCRrlmNLdL-BfuAW1UXsrWcR41msHxg8O9I-k?e=TCVj8p
 ---
 # MATLAB Parallel Server
 
@@ -12,49 +17,192 @@ The MATLAB Parallel Server software is an extension of the Parallel Computing To
 
 ## Setup
 
-MATLAB requires that your client version must match a Parallel Server version on the cluster. We do not support A versions, including anything newer than {{ version }}. While we will attempt to support several previous B versions, we strongly suggest to use {{ version }}.
+MATLAB requires that your client version must match a Parallel Server version on the cluster. We do not support A versions, including anything newer than {{ version }}. The versions below are supported, but we strongly suggest using {{ version }}.
 
 !!! warning "Using MATLAB R2025b?"
     R2025b is supported, but the {{ version }} plugin will not import into it. Download the [R2025b plugin files](https://mcw0.sharepoint.com/:u:/s/RCCAdminSite/IQCpNW_PRzCCRrlmNLdL-BfuAW1UXsrWcR41msHxg8O9I-k?e=PBHduw){:target="_blank"} instead, and use the `matlab-parallel-slurm-plugin-R2025b` folder in the steps below.
 
 ### Download Plugin Files
 
-Download the [scheduler plugin files](https://mcw0.sharepoint.com/:u:/s/RCCAdminSite/IQBJj0bn_OCHT6YDkXgdmteuAXXRHiUaaYEsKz1YN1zWLhs){:target="_blank"} that help connect your MATLAB client to the HPC cluster. Unzip and save the folder `matlab-parallel-slurm-plugin-{{ version }}` to a location of your choice. Please note, this folder should be saved in a location that will not be moved or erased.
+Download the scheduler plugin files that match your MATLAB client version. These help connect your MATLAB client to the HPC cluster.
+
+<!-- markdownlint-disable MD055 MD056 MD060 -->
+| MATLAB Version | Plugin Files |
+|----------------|--------------|
+{% for v in versions -%}
+| {{ v.version }}{% if v.version == version %} {% endif %} | [matlab-parallel-slurm-plugin-{{ v.version }}]({{ v.url }}){:target="_blank"} |
+{% endfor %}
+<!-- markdownlint-enable MD055 MD056 MD060 -->
+
+Unzip and save the `matlab-parallel-slurm-plugin-<version>` folder to a location of your choice, where `<version>` is your MATLAB version (for example, `{{ version }}`). Please note, this folder should be saved in a location that will not be moved or erased.
 
 ### Add Startup Script
 
-Save the following script as `startup.m` in a location on the MATLAB path that will not be deleted.
+Select your OS version of the following script and save it as `startup.m` in a location on the MATLAB path that will not be deleted.
 
-=== "startup.m"
-
-```matlab
-% startup.m
-% Startup script identifies available interfaces, 
-% and selects correct interface.
- 
-e = java.net.NetworkInterface.getNetworkInterfaces();
-while(e.hasMoreElements())
-    ee = e.nextElement().getInetAddresses();
-    while (ee.hasMoreElements())
-        i = ee.nextElement().getHostAddress().toString();
-        if contains(i,java.lang.String('141.106'))
-            pctconfig('hostname',char(i));
+=== "MacOS"
+    ```matlab
+    % startup.m  —  macOS
+    pctCluster = '';
+    try
+        pctDef = parallel.defaultProfile;
+        pctProfiles = [{pctDef}, setdiff(parallel.clusterProfiles, {pctDef}, 'stable')];
+        for pctP = pctProfiles
+            try
+                pctC = parcluster(pctP{1});
+                pctH = pctC.AdditionalProperties.ClusterHost;
+                if (ischar(pctH) || isstring(pctH)) && strlength(pctH) > 0
+                    pctCluster = char(pctH);
+                    break
+                end
+            catch
+                % profile has no ClusterHost (e.g. the local 'Processes' profile)
+            end
+        end
+    catch
+    end
+    if ~isempty(pctCluster)
+        try
+            [~, pctIf] = system(['/sbin/route -n get ' pctCluster ...
+                ' 2>/dev/null | /usr/bin/awk ''/interface:/{print $2}''']);
+            pctIf = strtrim(pctIf);
+            pctIP = '';
+            if ~isempty(pctIf)
+                [~, pctIP] = system(['/sbin/ifconfig ' pctIf ...
+                ' 2>/dev/null | /usr/bin/awk ''/inet /{print $2; exit}''']);
+                pctIP = strtrim(pctIP);
+            end
+            if ~isempty(regexp(pctIP, '^\d{1,3}(\.\d{1,3}){3}$', 'once'))
+                pctconfig('hostname', pctIP);
+            else
+                warning('startup:pctHostname', ...
+                    'Could not find the address used to reach %s (interface "%s").', pctCluster, pctIf);
+            end
+        catch err
+            warning('startup:pctHostname', 'Could not get client address: %s', err.message);
         end
     end
-end
-```
+    clear pctDef pctProfiles pctP pctC pctH pctCluster pctIf pctIP err
+    ```
+
+=== "Linux"
+    ```matlab
+    % startup.m  —  Linux
+    pctCluster = '';
+    try
+        pctDef = parallel.defaultProfile;
+        pctProfiles = [{pctDef}, setdiff(parallel.clusterProfiles, {pctDef}, 'stable')];
+        for pctP = pctProfiles
+            try
+                pctC = parcluster(pctP{1});
+                pctH = pctC.AdditionalProperties.ClusterHost;
+                if (ischar(pctH) || isstring(pctH)) && strlength(pctH) > 0
+                    pctCluster = char(pctH);
+                    break
+                end
+            catch
+                % profile has no ClusterHost (e.g. the local 'Processes' profile)
+            end
+        end
+    catch
+    end
+    if ~isempty(pctCluster)
+        try
+            % - unset LD_LIBRARY_PATH: MATLAB sets it for its own libraries, which
+            %   can break system tools started with system()
+            % - "ip" lives in /usr/sbin or /sbin, which aren't always on a user's PATH
+            % - getent resolves the name the same way the rest of the system does
+            pctCmd = ['unset LD_LIBRARY_PATH; ' ...
+                    'IPCMD=$(command -v ip || ls /usr/sbin/ip /sbin/ip /usr/bin/ip /bin/ip 2>/dev/null | head -n1); ' ...
+                    'T=$(getent ahostsv4 ''' pctCluster ''' | awk ''NR==1{print $1}''); ' ...
+                    'echo "target=$T"; ' ...
+                    '[ -n "$IPCMD" ] && [ -n "$T" ] && "$IPCMD" -4 route get "$T" 2>&1'];
+            [~, pctOut] = system(pctCmd);
+            pctTok = regexp(pctOut, 'src (\d{1,3}(?:\.\d{1,3}){3})', 'tokens', 'once');
+            if ~isempty(pctTok)
+                pctconfig('hostname', pctTok{1});
+            else
+                warning('startup:pctHostname', ...
+                    'Could not find the address used to reach %s. Lookup output: %s', ...
+                    pctCluster, strtrim(pctOut));
+            end
+        catch err
+            warning('startup:pctHostname', 'Could not get client address: %s', err.message);
+        end
+    end
+    clear pctDef pctProfiles pctP pctC pctH pctCluster pctCmd pctOut pctTok err
+    ```
+
+=== "Win11"
+    ```matlab
+    % startup.m  —  Win11
+    pctCluster = '';
+    try
+        pctDef = parallel.defaultProfile;
+        pctProfiles = [{pctDef}, setdiff(parallel.clusterProfiles, {pctDef}, 'stable')];
+        for pctP = pctProfiles
+            try
+                pctC = parcluster(pctP{1});
+                pctH = pctC.AdditionalProperties.ClusterHost;
+                if (ischar(pctH) || isstring(pctH)) && strlength(pctH) > 0
+                    pctCluster = char(pctH);
+                    break
+                end
+            catch
+                % profile has no ClusterHost (e.g. the local 'Processes' profile)
+            end
+        end
+    catch
+    end
+    if ~isempty(pctCluster)
+        pctSock = [];
+        try
+            if ~NET.isNETSupported
+                error('.NET is not available to MATLAB on this computer.');
+            end
+            pctIP = '';
+            pctAddrs = System.Net.Dns.GetHostAddresses(pctCluster);
+            for pctN = 1:pctAddrs.Length
+                if strcmp(char(pctAddrs(pctN).AddressFamily.ToString()), 'InterNetwork')   % IPv4
+                    pctSock = System.Net.Sockets.Socket( ...
+                        System.Net.Sockets.AddressFamily.InterNetwork, ...
+                        System.Net.Sockets.SocketType.Dgram, ...
+                        System.Net.Sockets.ProtocolType.Udp);
+                    pctSock.Connect(pctAddrs(pctN), int32(9));
+                    pctEP = char(pctSock.LocalEndPoint.ToString());     % "a.b.c.d:port"
+                    pctSock.Close();
+                    pctSock = [];
+                    pctIP = extractBefore(pctEP, ':');
+                    break
+                end
+            end
+            if ~isempty(regexp(pctIP, '^\d{1,3}(\.\d{1,3}){3}$', 'once')) && ~strcmp(pctIP, '0.0.0.0')
+                pctconfig('hostname', pctIP);
+            elseif pctAddrs.Length == 0 || isempty(pctIP)
+                warning('startup:pctHostname', 'No IPv4 address found for %s.', pctCluster);
+            else
+                warning('startup:pctHostname', ...
+                    'Could not find the address used to reach %s (got "%s").', pctCluster, pctIP);
+            end
+        catch err
+            if ~isempty(pctSock), try, pctSock.Close(); catch, end, end
+            warning('startup:pctHostname', 'Could not get client address for %s: %s', pctCluster, err.message);
+        end
+    end
+    clear pctDef pctProfiles pctP pctC pctH pctCluster pctIP pctEP pctAddrs pctN pctSock err
+    ```
 
 ### Add Cluster Profile
 
 1. Launch the MATLAB application and select **Home > Parallel > Create and Manage Clusters** to open the **Cluster Profile Manager** window. Select **Import**, browse to the location of the `matlab-parallel-slurm-plugin-{{ version }}` folder, and select the `HPC_Cluster.mlsettings` file.
 2. Locate **HPC Cluster** profile in the Cluster Profile Manager and select **Edit**.
-    - Locate the **Scheduler Plugin** section of the profile. Set the **PluginScriptsLocation** property to location of the **matlab-parallel-slurm-plugin-{{ version }}** folder.
-    - Locate the **Additional Properties** table. Set the **RemoteJobStorageLocation** property to `/scratch/g/PI_NetID`, where `PI_NetID` is your PI's username. Set the **Username** property to your MCW username.  
+    - Locate the **Scheduler Plugin** section of the profile. Set the **PluginScriptsLocation** property to the location of the **matlab-parallel-slurm-plugin-{{ version }}** folder.
+    - Locate the **Additional Properties** table. Set the **RemoteJobStorageLocation** property to `/scratch/g/PI_NetID`, where `PI_NetID` is your PI's username. Set the **Username** property to your MCW username.
 3. Select **Done** editing and set the new profile as default.
 
 ### Validation
 
-Select the **Validation** tab. Change the **Number of workers to use** to **1**. Select **Validate** and enter your MCW password when prompted. All tests should pass.
+Select the **Validation** tab. Change the **Number of workers to use** to **1**. Select **Validate** and enter your MCW password when prompted. All tests should pass. If the parpool test fails, restart MATLAB and rerun the tests.
 
 ## Upgrading
 
@@ -145,12 +293,11 @@ Plot output:
 To run code with a script, create a new script:
 
 === "mytest.m"
-
-```matlab
-parfor i = 1:1024
-  A(i) = sin(i*2*pi/1024);
-end
-```
+    ```matlab
+    parfor i = 1:1024
+        A(i) = sin(i*2*pi/1024);
+    end
+    ```
 
 Execute script:
 
