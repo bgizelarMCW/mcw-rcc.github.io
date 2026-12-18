@@ -26,11 +26,13 @@ MATLAB requires that your client version must match a Parallel Server version on
 
 Download the scheduler plugin files that match your MATLAB client version. These help connect your MATLAB client to the HPC cluster.
 
+<!-- markdownlint-disable MD055 MD056 MD060 -->
 | MATLAB Version | Plugin Files |
 |----------------|--------------|
 {% for v in versions -%}
 | {{ v.version }}{% if v.version == version %} {% endif %} | [matlab-parallel-slurm-plugin-{{ v.version }}]({{ v.url }}){:target="_blank"} |
 {% endfor %}
+<!-- markdownlint-enable MD055 MD056 MD060 -->
 
 Unzip and save the `matlab-parallel-slurm-plugin-<version>` folder to a location of your choice, where `<version>` is your MATLAB version (for example, `{{ version }}`). Please note, this folder should be saved in a location that will not be moved or erased.
 
@@ -204,7 +206,7 @@ Select your OS version of the following script and save it as `startup.m` in a l
 1. Launch the MATLAB application and select **Home > Parallel > Create and Manage Clusters** to open the **Cluster Profile Manager** window. Select **Import**, browse to the location of the `matlab-parallel-slurm-plugin-{{ version }}` folder, and select the `HPC_Cluster.mlsettings` file.
 2. Locate **HPC Cluster** profile in the Cluster Profile Manager and select **Edit**.
     - Locate the **Scheduler Plugin** section of the profile. Set the **PluginScriptsLocation** property to the location of the **matlab-parallel-slurm-plugin-{{ version }}** folder.
-    - Locate the **Additional Properties** table. Set the **RemoteJobStorageLocation** property to `/scratch/g/PI_NetID`, where `PI_NetID` is your PI's username. Set the **Username** property to your MCW username.  
+    - Locate the **Additional Properties** table. Set the **RemoteJobStorageLocation** property to `/scratch/g/PI_NetID`, where `PI_NetID` is your PI's username. Set the **Username** property to your MCW username.
 3. Select **Done** editing and set the new profile as default.
 
 ### Validation
@@ -300,12 +302,11 @@ Plot output:
 To run code with a script, create a new script:
 
 === "mytest.m"
-
-```matlab
-parfor i = 1:1024
-  A(i) = sin(i*2*pi/1024);
-end
-```
+    ```matlab
+    parfor i = 1:1024
+        A(i) = sin(i*2*pi/1024);
+    end
+    ```
 
 Execute script:
 
