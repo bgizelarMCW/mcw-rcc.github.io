@@ -3,7 +3,7 @@
 Globus is a secure file transfer tool for research data. It is popular at research institutions and commonly deployed as a server. The unique features of Globus allow file transfer between MCW systems and between MCW and other schools.
 
 !!! info "Globus @ MCW"
-    Research Computing has deployed Globus with collections for home, group, and scratch storage. MCW does not have a Globus subscription and certain operations, including sharing, are not permitted.
+    Research Computing has deployed Globus with collections for home, group, and scratch storage. MCW has a Globus subscription. Sharing with collaborators is available from the group collection only. Do not share PHI, dbGaP, or other restricted data through Globus.
 
 ## Globus Connect Server
 
@@ -46,6 +46,9 @@ To begin transferring data, open the [File Manager](https://app.globus.org/file-
 
 !!! info "Globus Tip"
     Globus continues working even if you close the window or lose your browser connection.
+
+!!! warning "Globus copies, it does not move"
+    A transfer leaves the original files in place. To free up space, for example on `/scratch`, delete the originals yourself after the transfer shows **Succeeded** in [Activity](https://app.globus.org/activity){: target="_blank" } and you have confirmed the new copy is complete.
 
 ## Globus Connect Personal
 
