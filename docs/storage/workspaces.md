@@ -91,7 +91,7 @@ If you belong to more than one lab, click the lab's name above the tabs to switc
 | Recently expired   | Your expired or released workspaces that you can still restore                     |
 
 ??? info "Reading a workspace card"
-    - **Days left**, top right, is green with more than 14 days left, yellow with 7 to 14, and red with less than 7. On the last day it counts hours. Hover over it to see the exact time.
+    - **Days left**, top right, changes color as the workspace gets closer to expiring: green while more than half of its time is left, yellow from the halfway point, and red in the last quarter. In the last 3 days it is never green, and on the last day it is always red and counts hours. Hover over it to see the exact time.
     - **The path**, such as `/scratch/g/jsmith/netid-rnaseq`, is the folder to use in your job scripts. Click **Copy** to copy it.
     - **Expires**, **Created**, and **Extensions left** are the same values `ws_list` shows.
     - **Lab access** is *Read and write* (the default), *Read only*, or *No access* (private).
