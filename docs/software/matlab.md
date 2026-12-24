@@ -203,7 +203,7 @@ MATLAB stores its job files in your lab's scratch space, in a [workspace](../sto
 3. Select **Done** editing and set the new profile as default.
 
 !!! note "Workspaces expire"
-    A workspace lasts up to 60 days and can be extended once. When it is close to expiring, create a new workspace and update **RemoteJobStorageLocation** to the new path. Jobs submitted to a workspace that expires before the job's time limit ends are rejected.
+    A workspace lasts up to {{ ws_max_days }} days and can be extended once. When it is close to expiring, create a new workspace and update **RemoteJobStorageLocation** to the new path. Jobs submitted to a workspace that expires before the job's time limit ends are rejected.
 
 ### Validation
 

@@ -35,7 +35,7 @@ Size     Used       Avail      Use%     File
 
 ### Create a workspace
 
-Jobs read and write their files in scratch storage, because `/group` is not available on compute nodes. Scratch is organized into [workspaces](../storage/workspaces.md), folders with an expiration date (60 days by default). Create a workspace on a login node and copy your input data into it:
+Jobs read and write their files in scratch storage, because `/group` is not available on compute nodes. Scratch is organized into [workspaces](../storage/workspaces.md), folders with an expiration date ({{ ws_max_days }} days by default). Create a workspace on a login node and copy your input data into it:
 
 ```bash
 ws_allocate myproject

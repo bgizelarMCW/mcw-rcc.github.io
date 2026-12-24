@@ -3,6 +3,8 @@
 <!-- JULY 2027 WIPE NOTICE: remove after scratch is rebuilt -->
 !!! danger "All of /scratch is erased on Tuesday, July 13, 2027"
     On April 13, 2027 every lab moves to workspaces. On July 13, 2027 every file on /scratch is deleted, including moved folders and any new workspaces, while the scratch file system is rebuilt. Copy what you need to /group or another location of your choice before July 13, 2027.
+
+    Nothing can last past the erase, so in the last {{ ws_max_days }} days before it, new workspaces and extensions get fewer days than usual. The folder your lab's files were moved into lasts until the erase, so you do not need to extend it.
 <!-- END JULY 2027 WIPE NOTICE -->
 
 Scratch storage is fast, temporary space for running jobs. We organize it into **workspaces**. A workspace is a folder with an expiration date. You create one for a job or analysis, run your jobs in it, copy your results to group storage, and release it when you are done. Expired workspaces are cleaned up automatically, which keeps scratch available for everyone.
@@ -13,8 +15,8 @@ RCC will move all labs to workspaces on April 13, 2027. You will get an email wh
 
 ## How Workspaces Work
 
-- A workspace lasts up to 60 days. If you don't choose, you get 60.
-- You can extend each workspace once. {{ ws_extend_rule }} See [When You Can Extend](#when-you-can-extend).
+- A workspace lasts up to {{ ws_max_days }} days. If you don't choose, you get {{ ws_max_days }}.
+- {{ ws_extend_rule }} For a {{ ws_max_days }}-day workspace, that is day {{ ws_extend_day }}. See [When You Can Extend](#when-you-can-extend).
 - Your lab can read and write your workspace by default. You can make it private instead.
 - Reminder emails are on by default. They start 7 days before a workspace expires.
 - After a workspace expires or is released, you have a 14-day grace period to restore it. After that it is permanently deleted. Data in the grace period still counts against your lab's scratch quota.
@@ -49,8 +51,10 @@ A typical workflow looks like this. Run these commands on a login node.
 4. When the job is done, copy the results you want to keep to group storage:
 
     ```bash
-    cp -r "$(ws_find myproject)"/results /group/pi_netid/work/
+    cp -rL "$(ws_find myproject)"/results /group/pi_netid/work/
     ```
+
+    The `L` matters. It copies the real file when something in the folder is only a shortcut. See [Check for Shortcuts Before You Delete](#check-for-shortcuts-before-you-delete).
 
 5. Release the workspace when you no longer need it:
 
@@ -68,6 +72,37 @@ A few tips:
 - In job scripts, use `ws_find -F lab_pi_netid myproject` or the full `/scratch/g/...` path. The job check can see those, but not a path built from a variable or `ws_find` without `-F`.
 
 See [Using Data in a Job](../cluster/jobs/storage-job.md) for more.
+
+## Check for Shortcuts Before You Delete
+
+Some files on the cluster are not real files. They are shortcuts that point to a file somewhere else, like a shortcut on a Windows desktop. On Linux they are called **symbolic links**, **symlinks**, or just links. You may have them without knowing: some tools, such as Nextflow, can fill a `results` folder with links to files in their `work` folder.
+
+A link opens like a normal file, so everything looks fine. But if you copy only the link and then delete the original, **your data is gone**.
+
+1. Look for links in the folder you want to copy:
+
+    ```bash
+    find /scratch/g/pi_netid/netid-myproject/results -type l
+    ```
+
+    If it prints nothing, there are no links, and any way of copying is fine. If it prints file names, those are links. To see where they point, run `ls -l` on one. The arrow shows the real file:
+
+    ```text
+    sample1.bam -> /scratch/g/pi_netid/netid-myproject/work/a1/b2c3/sample1.bam
+    ```
+
+2. Copy the real files, not the links:
+
+    | How you copy              | What happens to links                             | What to do                          |
+    |---------------------------|---------------------------------------------------|-------------------------------------|
+    | `cp -r`                   | Copies only the link                              | Use `cp -rL`                        |
+    | `rsync -a`, `rsync -avz`  | Copies only the link                              | Add `L`: `rsync -aL`, `rsync -avzL` |
+    | Globus                    | Skips links in folders, with no error or warning  | Copy those files with `cp -rL`      |
+
+3. Check the copy before you delete anything. Run the same `find` command on the new folder. It should print nothing. Then open a few files.
+
+!!! note "Copies can be bigger than you expect"
+    With `L`, everything a link points to is copied in full. If a link points to a large shared dataset, you get your own copy of it. If you see `No such file or directory` during the copy, that link points to a file that no longer exists.
 
 ## Workspace Dashboard in Open OnDemand
 
@@ -105,7 +140,7 @@ If you belong to more than one lab, click the lab's name above the tabs to switc
 
     1. Click **+ New workspace**.
     2. Type a **Name**, such as `rnaseq-run2`. Use letters, numbers, dots, dashes, and underscores.
-    3. Choose **How many days**, up to 60.
+    3. Choose **How many days**, up to {{ ws_max_days }}.
     4. Leave **Let my lab read and write it** ticked, or untick it to keep the workspace private.
     5. Leave **Email me before it expires** ticked to get reminder emails, or untick it.
     6. Optional: add a **Note** to remind you what the workspace is for.
@@ -123,10 +158,10 @@ If you belong to more than one lab, click the lab's name above the tabs to switc
 
     It prints the path of your new workspace, such as `/scratch/g/pi_netid/netid-myproject`, where `netid` is your MCW username. Use this path in your job scripts.
 
-    To choose a shorter lifetime, add the number of days. More than 60 gives you 60:
+    To choose a shorter lifetime, add the number of days. More than {{ ws_max_days }} gives you {{ ws_max_days }}:
 
     ```bash
-    ws_allocate myproject 30
+    ws_allocate myproject 14
     ```
 
     To keep a workspace private instead of shared with your lab:
@@ -162,7 +197,7 @@ Id: netid-myproject
 
 ## Extend a Workspace
 
-Each workspace can be extended once. The new expiration date is the number of days you ask for, up to 60, counted from today. Once **Extensions left** (or `available extensions`) shows 0, copy what you need to [group storage](rcc-storage.md#group) before the workspace expires, or create a new one.
+Each workspace can be extended once. The new expiration date is the number of days you ask for, up to {{ ws_max_days }}, counted from today. Once **Extensions left** (or `available extensions`) shows 0, copy what you need to [group storage](rcc-storage.md#group) before the workspace expires, or create a new one.
 
 Anyone in your lab can extend a workspace that is shared with the lab read and write, which helps when the owner is away.
 
@@ -180,10 +215,10 @@ Anyone in your lab can extend a workspace that is shared with the lab read and w
 
 === "Command line"
 
-    To extend a workspace to 60 days from today:
+    To extend a workspace to {{ ws_max_days }} days from today:
 
     ```bash
-    ws_extend myproject 60
+    ws_extend myproject {{ ws_max_days }}
     ```
 
     If you ask for fewer days than remain, the workspace is shortened after you confirm, and your extension is not used.
@@ -191,25 +226,25 @@ Anyone in your lab can extend a workspace that is shared with the lab read and w
     `ws_extend` only works on your own workspaces. To extend a lab member's workspace, use `ws_allocate -x` with the owner's username:
 
     ```bash
-    ws_allocate -x -F lab_pi_netid -u jdoe myproject 60
+    ws_allocate -x -F lab_pi_netid -u jdoe myproject {{ ws_max_days }}
     ```
 
 ### When You Can Extend
 
 {{ ws_extend_rule }} The lifetime counts from when you created the workspace to its expiration date.
 
-| Workspace lifetime   | You can extend from   |
-|----------------------|-----------------------|
-| 60 days              | day 45                |
-| 30 days              | day 23                |
-| 20 days              | day 13                |
-| 7 days or less       | right away            |
+| Workspace lifetime     | You can extend from     |
+|------------------------|-------------------------|
+| {{ ws_max_days }} days | day {{ ws_extend_day }} |
+| 20 days                | day 13                  |
+| 14 days                | day 7                   |
+| 7 days or less         | right away              |
 
 If you try too early, nothing changes and your extension is not used. The dashboard shows the first date on the **Extend** button. On the command line, the message tells you:
 
 ```text
 error: workspace can not be extended yet, 75% of its current duration has to be elapsed first, or less than 7 days must remain.
-error: you can extend it on or after Thu Jan  7 20:01:38 2027 (in 42 days).
+error: you can extend it on or after Wed Dec 30 20:01:38 2026 (in 33 days).
 error: workspace was not extended and no extension was used.
 ```
 
@@ -374,16 +409,16 @@ To see your labs, run `ws_list -l`. Ignore the `lab_donotuse` entry. It is not a
 
 ## Quick Reference
 
-| Task                       | Command                           | If you are in more than one lab                   |
-|----------------------------|-----------------------------------|---------------------------------------------------|
-| Create a workspace         | `ws_allocate myproject`           | `ws_allocate -F lab_pi_netid myproject`           |
-| List your workspaces       | `ws_list`                         | `ws_list -F lab_pi_netid`                         |
-| Find a workspace's path    | `ws_find myproject`               | `ws_find -F lab_pi_netid myproject`               |
-| Extend a workspace         | `ws_extend myproject 60`          | `ws_extend -F lab_pi_netid myproject 60`          |
-| Share a workspace          | `ws_share share myproject jdoe`   | `ws_share share -F lab_pi_netid myproject jdoe`   |
-| Release a workspace        | `ws_release myproject`            | `ws_release -F lab_pi_netid myproject`            |
-| See what can be restored   | `ws_restore -l`                   | `ws_restore -l` (shows all your labs)             |
-| Restore a workspace        | `ws_restore old_name new_name`    | Same command. Create the new one with `-F`        |
+| Task                     | Command                                 | If you are in more than one lab                         |
+|--------------------------|-----------------------------------------|---------------------------------------------------------|
+| Create a workspace       | `ws_allocate myproject`                 | `ws_allocate -F lab_pi_netid myproject`                 |
+| List your workspaces     | `ws_list`                               | `ws_list -F lab_pi_netid`                               |
+| Find a workspace's path  | `ws_find myproject`                     | `ws_find -F lab_pi_netid myproject`                     |
+| Extend a workspace       | `ws_extend myproject {{ ws_max_days }}` | `ws_extend -F lab_pi_netid myproject {{ ws_max_days }}` |
+| Share a workspace        | `ws_share share myproject jdoe`         | `ws_share share -F lab_pi_netid myproject jdoe`         |
+| Release a workspace      | `ws_release myproject`                  | `ws_release -F lab_pi_netid myproject`                  |
+| See what can be restored | `ws_restore -l`                         | `ws_restore -l` (shows all your labs)                   |
+| Restore a workspace      | `ws_restore old_name new_name`          | Same command. Create the new one with `-F`              |
 
 ## When a Lab's Account Is Disabled
 

@@ -63,7 +63,7 @@ sacct -j jobId # jobId is the job number
 
 The HPC cluster requires a specific job workflow:
 
-1. Create a [workspace](../../storage/workspaces.md) in your lab's scratch space with `ws_allocate`, for example `ws_allocate myproject`. Choose a lifetime long enough for your jobs (up to 60 days).
+1. Create a [workspace](../../storage/workspaces.md) in your lab's scratch space with `ws_allocate`, for example `ws_allocate myproject`. Choose a lifetime long enough for your jobs (up to {{ ws_max_days }} days).
 2. Copy job input/supporting files from your RGS directory within `/group/PI_NetID/...` into the workspace.
 3. Submit the job. **You must make sure the job I/O runs in your workspace.** The easiest way is to start your job script with `cd "$(ws_find -F lab_PI_NetID myproject)"`, then submit it from the login node with `sbatch job.slurm`.
 4. When the job finishes, copy results from the workspace back to `/group/PI_NetID/...`.
@@ -484,12 +484,12 @@ JOB REJECTED: workspace 'myproject' (owner netid) expires on Fri Dec 18 2026 at 
   but this job's time limit could run until Mon Dec 21 2026 at 09:30.
   The workspace would be removed while the job is still running.
   Pick one of these and submit again:
-  1. Extend the workspace to 60 days from now, then resubmit:
-       ws_extend -F lab_pi_netid myproject 60
+  1. Extend the workspace to {{ ws_max_days }} days from now, then resubmit:
+       ws_extend -F lab_pi_netid myproject {{ ws_max_days }}
   2. Ask for less time so the job ends before the workspace does:
        #SBATCH --time=2-22:00:00   (or sbatch --time=2-22:00:00)
   3. Move to a new workspace and point your job script at it:
-       ws_allocate -F lab_pi_netid myproject-2 60
+       ws_allocate -F lab_pi_netid myproject-2 {{ ws_max_days }}
        mv /scratch/g/pi_netid/netid-myproject/* "$(ws_find -F lab_pi_netid myproject-2)"/
      Then submit from the new workspace and update any paths in your script.
 ```
@@ -500,7 +500,7 @@ Pick the option that fits your work:
 - **Ask for less time** if your job does not need the full time limit. The suggested time ends a few hours before the workspace expires, to allow for time in the queue.
 - **Move to a new workspace** if the workspace cannot be extended. Remember to update any paths in your job script.
 
-If the workspace belongs to someone else in your lab, the message shows the command to extend it for them (`ws_allocate -x -F lab_PI_NetID -u owner myproject 60`), or you can ask the owner.
+If the workspace belongs to someone else in your lab, the message shows the command to extend it for them (`ws_allocate -x -F lab_PI_NetID -u owner myproject {{ ws_max_days }}`), or you can ask the owner.
 
 !!! tip "Plan ahead"
     Before a long job or a series of jobs, run `ws_list` and check `remaining time`. A workspace that expires in a few days cannot hold a 7-day job.

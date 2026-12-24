@@ -66,6 +66,9 @@ Copy a directory from the HPC Cluster:
 rsync -avz  user@login-hpc.rcc.mcw.edu:/path/to/remote_directory /path/to/local/target-directory
 ```
 
+!!! warning "Check for shortcuts before you delete the original"
+    `rsync -avz` copies shortcuts (symbolic links) as shortcuts, not the files they point to. If you then delete the original, that data is gone. Use `rsync -avzL` to copy the real files. See [Check for Shortcuts Before You Delete](workspaces.md#check-for-shortcuts-before-you-delete).
+
 ## FTP clients
 
 Several software packages are available for data transfer using the secure file transfer protocol (SFTP).
