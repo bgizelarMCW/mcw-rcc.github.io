@@ -54,8 +54,11 @@ A typical workflow looks like this. Run these commands on a login node.
 4. When the job is done, copy the results you want to keep to group storage:
 
     ```bash
-    cp -rL "$(ws_find myproject)"/results /group/pi_netid/work/
+    mkdir -p /group/pi_netid/work/myproject
+    cp -rL "$(ws_find myproject)"/results /group/pi_netid/work/myproject/
     ```
+
+    Use a separate folder for each project. If you copy two `results` folders to the same place, files with the same name are replaced without a warning.
 
     The `L` matters. It copies the real file when something in the folder is only a shortcut. See [Check for Shortcuts Before You Delete](#check-for-shortcuts-before-you-delete).
 
@@ -104,7 +107,28 @@ A link opens like a normal file, so everything looks fine. But if you copy only 
 3. Check the copy before you delete anything. Run the same `find` command on the new folder. It should print nothing. Then open a few files.
 
 !!! note "Copies can be bigger than you expect"
-    With `L`, everything a link points to is copied in full. If a link points to a large shared dataset, you get your own copy of it. If you see `No such file or directory` during the copy, that link points to a file that is not there anymore. If your lab's folder was just moved, the file may be in the new folder: look for it under `/scratch/g/pi_netid/pi_netid-migrated`.
+    With `L`, everything a link points to is copied in full. If a link points to a large shared dataset, you get your own copy of it. If you see `No such file or directory` during the copy, that link points to a file that is not there anymore. If your lab's folder was just moved, the file may be in the new folder: look for it under `/scratch/g/pi_netid/pi_netid-migrated`. See [Repair Shortcuts After the Move](#repair-shortcuts-after-the-move).
+
+### Repair Shortcuts After the Move
+
+When RCC moves your lab's folder, shortcuts that contain the old full path stop working. This is common in Nextflow `results` folders. The files are still there, one level down. To list the shortcuts that broke:
+
+```bash
+cd /scratch/g/pi_netid/pi_netid-migrated/myproject
+find . -xtype l
+```
+
+To point them to the new place, replace `pi_netid` in the first line and run:
+
+```bash
+lab=pi_netid
+find . -xtype l -lname "/scratch/g/$lab/*" ! -lname "/scratch/g/$lab/$lab-migrated/*" | while IFS= read -r f; do
+  t=$(readlink "$f"); ln -sfn "/scratch/g/$lab/$lab-migrated/${t#/scratch/g/$lab/}" "$f"
+done
+find . -xtype l
+```
+
+The last command shows what is still broken. Links into another lab's old folder need the same steps with `lab=` set to that lab. For anything else on the list, the original file was already missing. Then copy your results with `cp -rL`.
 
 ## File Permissions in a Workspace
 
@@ -123,10 +147,10 @@ rsync -a --chmod=ug+rwX,o-rwx /group/pi_netid/work/inputs/ "$(ws_find myproject)
 ```
 
 !!! warning "`rsync -a` can open your workspace to everyone"
-    `rsync -a folder/ workspace/` also copies the permissions of `folder` to the workspace itself. If everyone could read the folder, anyone with an RCC account who has the path can now read your workspace. The dashboard then shows **open to everyone** next to **Lab access**. The options above prevent it. To close a workspace again:
+    `rsync -a folder/ workspace/` also copies the permissions of `folder` to the workspace itself. If everyone could read the folder, anyone with an RCC account who has the path can now read your workspace. The dashboard then shows **open to everyone** next to **Lab access**. The options above prevent it. To close a workspace again and let your lab write in it:
 
     ```bash
-    chmod o-rwx "$(ws_find myproject)"
+    chmod ug+rwx,o-rwx "$(ws_find myproject)"
     ```
 
 To let people outside your lab in, [share the workspace](#share-a-workspace) with them instead.
@@ -208,21 +232,22 @@ ws_list
 ```
 
 ```text
-Id: netid-myproject
+Id: myproject
     workspace directory  : /scratch/g/pi_netid/netid-myproject
     remaining time       : 29 days, 5 hours
     creation time        : Mon Nov 23 20:40:48 2026
     expiration time      : Wed Dec 23 20:40:48 2026
+    group                : sg-pi_netid
     filesystem name      : lab_pi_netid
     available extensions : 1
 ```
 
-`ws_list` shows only your own workspaces. To see your lab's too, including the folder RCC moved your lab's files into, use `ws_list -g`.
+`ws_list` shows only your own workspaces. `ws_list -g` shows the ones your whole lab can use, including the folder RCC moved your lab's files into. It leaves out private workspaces, also your own.
 
 `filesystem name` is your lab. `available extensions` is 1 until you extend the workspace, then 0.
 
-!!! note "Id versus name"
-    `ws_list` shows an Id that begins with your username, such as `netid-myproject`. When you extend, share, or release a workspace, use the name you chose, `myproject`. Do not paste the Id into those commands.
+!!! note "Workspace name and folder name"
+    The name of this workspace is `myproject`. Its folder is called `netid-myproject`, because your username is added in front. When you extend, share, or release a workspace, use the name, `myproject`.
 
 ## Extend a Workspace
 
@@ -329,7 +354,7 @@ Your lab can already use your workspace, unless you made it private. To give peo
 
 === "Command line"
 
-    Use the workspace name (`myproject`), not the Id. `jdoe` is the other person's MCW username.
+    Use the workspace name (`myproject`), not the folder name. `jdoe` is the other person's MCW username.
 
     | Task                               | Command                                         |
     |------------------------------------|-------------------------------------------------|
@@ -432,9 +457,9 @@ If you released a workspace by mistake, or one expired and you still need the da
 
 ## If You Belong to More Than One Lab
 
-Add `-F lab_pi_netid` to say which lab you mean. For example, if your PI's username is `jsmith`, use `-F lab_jsmith`. `ws_allocate` requires it: if you leave it out, it lists your labs and shows a command you can copy. With the other commands it is optional, but safe to use when you are unsure.
+Add `-F lab_pi_netid` to say which lab you mean. For example, if your PI's username is `jsmith`, use `-F lab_jsmith`. `ws_allocate` requires it: if you leave it out, it lists your labs and shows a command you can copy. With the other commands you need it when both labs have a workspace with that name. They stop and ask for it instead of guessing.
 
-To see your labs, run `ws_list -l`. Ignore the `lab_donotuse` entry. It is not a lab.
+To see your labs, run `ws_list -l`. If you see a `lab_donotuse` entry, ignore it. It is not a lab.
 
 ## Quick Reference
 
@@ -474,18 +499,18 @@ Before those dates, copy what you need to your own lab's [group storage](rcc-sto
 
 ### Command Line
 
-| Problem                                                   | What to do                                                                                                                         |
-|-----------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
-| "not currently a member of lab ..."                       | You were added to the lab recently. Log out and back in, then try again.                                                           |
-| "can not be extended yet"                                 | It is too early. Try again on or after the date shown. See [When You Can Extend](#when-you-can-extend).                            |
-| `available extensions : 0`                                | The workspace was already extended. Copy your data to group storage, or create a new workspace.                                    |
-| Non-existent workspace given                              | Use the name you chose (`myproject`), not the Id from `ws_list` (`netid-myproject`).                                               |
-| `ws_allocate` lists your labs and asks you to try again   | Add `-F lab_pi_netid`. See [If You Belong to More Than One Lab](#if-you-belong-to-more-than-one-lab).                              |
-| An extension did not give you more time                   | An extension counts from today. If you asked for fewer days than remained, the workspace was shortened.                            |
-| Cannot create files in `/scratch/g/pi_netid`              | Create a workspace with `ws_allocate` and save files there.                                                                        |
-| `ws_restore` does not work                                | Create the new workspace first, and copy the old name exactly as `ws_restore -l` shows it. Answer the question that appears.       |
-| "No RCC account named ... was found"                      | Check the spelling. The person needs an [RCC account](../cluster/accounts.md) before you can share with them.                      |
-| `lab ... is being retired`                                | See [When a Lab's Account Is Disabled](#when-a-labs-account-is-disabled). You can still extend your existing workspaces.           |
+| Problem                                                 | What to do                                                                                                                   |
+|---------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| "not currently a member of lab ..."                     | You were added to the lab recently. Log out and back in, then try again.                                                     |
+| "can not be extended yet"                               | It is too early. Try again on or after the date shown. See [When You Can Extend](#when-you-can-extend).                      |
+| `available extensions : 0`                              | The workspace was already extended. Copy your data to group storage, or create a new workspace.                              |
+| Non-existent workspace given                            | Use the name you chose (`myproject`), not the folder name (`netid-myproject`).                                               |
+| `ws_allocate` lists your labs and asks you to try again | Add `-F lab_pi_netid`. See [If You Belong to More Than One Lab](#if-you-belong-to-more-than-one-lab).                        |
+| An extension did not give you more time                 | An extension counts from today. If you asked for fewer days than remained, the workspace was shortened.                      |
+| Cannot create files in `/scratch/g/pi_netid`            | Create a workspace with `ws_allocate` and save files there.                                                                  |
+| `ws_restore` does not work                              | Create the new workspace first, and copy the old name exactly as `ws_restore -l` shows it. Answer the question that appears. |
+| "No RCC account named ... was found"                    | Check the spelling. The person needs an [RCC account](../cluster/accounts.md) before you can share with them.                |
+| `lab ... is being retired`                              | See [When a Lab's Account Is Disabled](#when-a-labs-account-is-disabled). You can still extend your existing workspaces.     |
 
 ### Jobs and Email
 
