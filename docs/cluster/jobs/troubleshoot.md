@@ -31,11 +31,9 @@ The reason listed for our example job is one of several that SLURM provides. Ple
 !!! tip "When to contact help"
     It is not possible to provide an exhaustive table of scenarios, reasons, and guidance here. When in doubt, please feel free to contact {{ support_email }}.
 
-## Job rejected at submission
+## Job ran in the wrong folder
 
-If `sbatch` prints `JOB REJECTED` and no job number, the job was not submitted. This happens when you submit from a [workspace](../../storage/workspaces.md) and the job's time limit would end after the workspace expires, or when the workspace has already expired. The message lists the fixes that apply to your workspace: extend it, ask for less time with `--time`, or move to a new workspace. Pick one and submit again. See [Job Time Limits and Workspace Expiration](running-jobs.md#job-time-limits-and-workspace-expiration).
-
-A `WORKSPACE NOTICE` or `WORKSPACE WARNING` does not stop your job. It tells you the workspace expires soon, or that the job is not running in a workspace.
+If a job says `COMPLETED` but its output is missing, check that your script really went to your [workspace](../../storage/workspaces.md#using-workspaces-in-jobs). A wrong workspace or lab name in `cd "$(ws_find ...)"` does not stop the job: it runs in the folder you submitted from. The two lines on the workspaces page stop the job instead.
 
 ## Job failed immediately
 

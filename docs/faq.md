@@ -84,9 +84,6 @@
 ??? question "What if my job requires more than 7 days? Can I extend my job time?"
     Yes. After you start the job, email the job number and time extension request to {{ support_email }}. Make sure the job's workspace will not expire before the longer job finishes. Check with `ws_list`.
 
-??? question "Why was my job rejected with `JOB REJECTED`?"
-    Your job runs in a [workspace](storage/workspaces.md) that would expire before the job's time limit ends, or has already expired. The message shows the commands to fix it: extend the workspace, request less time with `--time`, or move to a new workspace. See [Job Time Limits and Workspace Expiration](cluster/jobs/running-jobs.md#job-time-limits-and-workspace-expiration).
-
 ## Software
 
 ??? question "What software is available on the HPC cluster?"

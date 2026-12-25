@@ -4,20 +4,20 @@
 !!! danger "All of /scratch is erased on Tuesday, July 13, 2027"
     On April 13, 2027 every lab moves to workspaces. On July 13, 2027 every file on /scratch is deleted, including moved folders and any new workspaces, while the scratch file system is rebuilt. Copy what you need to /group or another location of your choice before July 13, 2027.
 
-    Nothing can last past the erase, so in the last {{ ws_max_days }} days before it, new workspaces and extensions get fewer days than usual. The folder your lab's files were moved into lasts until the erase, so you do not need to extend it.
+    New workspaces end by July 12, so in the last {{ ws_max_days }} days or so before the erase you get fewer days than usual. The folder your lab's files were moved into lasts until the erase, so you do not need to extend it.
 <!-- END JULY 2027 WIPE NOTICE -->
 
 Scratch storage is fast, temporary space for running jobs. We organize it into **workspaces**. A workspace is a folder with an expiration date. You create one for a job or analysis, run your jobs in it, copy your results to group storage, and release it when you are done. Expired workspaces are cleaned up automatically, which keeps scratch available for everyone.
 
 Your lab's scratch space is `/scratch/g/pi_netid`, where `pi_netid` is your PI's MCW username. You do not save files directly in that folder. You create a workspace inside it and work there.
 
-RCC will move all labs to workspaces on April 13, 2027. You will get an email when your lab is moved.
+RCC will move all labs to workspaces on April 13, 2027. You will get an email when your lab is moved. Until then, keep using your lab's folder as you do today.
 
 ## How Workspaces Work
 
 - A workspace lasts up to {{ ws_max_days }} days. If you don't choose, you get {{ ws_max_days }}.
 - {{ ws_extend_rule }} For a {{ ws_max_days }}-day workspace, that is day {{ ws_extend_day }}. See [When You Can Extend](#when-you-can-extend).
-- Your lab can read and write your workspace by default. You can make it private instead.
+- Your lab can read and write your workspace by default, including new files that you or your jobs create in it. Files you bring in can be different, see [File Permissions in a Workspace](#file-permissions-in-a-workspace). You can also make a workspace private.
 - Reminder emails are on by default. They start 7 days before a workspace expires.
 - After a workspace expires or is released, you have a 14-day grace period to restore it. After that it is permanently deleted. Data in the grace period still counts against your lab's scratch quota.
 
@@ -43,8 +43,11 @@ A typical workflow looks like this. Run these commands on a login node.
 3. In your job script, change to the workspace before the job's commands:
 
     ```bash
-    cd "$(ws_find -F lab_pi_netid myproject)"
+    W=$(ws_find -F lab_pi_netid myproject) || exit 1
+    cd "$W" || exit 1
     ```
+
+    Replace `pi_netid` with your PI's username, so `lab_jsmith` if your PI is `jsmith`. Keep the two lines: if a name is wrong, the job stops. With `cd "$(ws_find ...)"` on one line, a wrong name does not stop it, and the job runs in the folder you submitted from.
 
     Then submit the job as usual with `sbatch job.slurm`.
 
@@ -62,14 +65,13 @@ A typical workflow looks like this. Run these commands on a login node.
     ws_release myproject
     ```
 
-!!! warning "Your job must finish before the workspace expires"
-    The job's `--time` limit must end before its workspace expires. If it doesn't, `sbatch` rejects the job and tells you how to fix it: extend the workspace, ask for less time, or move to a new workspace. If the workspace expires within 7 days, the job is accepted with a reminder. See [Job Time Limits and Workspace Expiration](../cluster/jobs/running-jobs.md#job-time-limits-and-workspace-expiration).
+!!! warning "Your workspace must last longer than your job"
+    An expired workspace is removed even if a job is still using it, and the scheduler does not check this for you. See [Job Time Limits and Workspace Expiration](../cluster/jobs/running-jobs.md#job-time-limits-and-workspace-expiration).
 
 A few tips:
 
 - Give a new workspace enough days for all the jobs you plan to run in it, including time waiting in the queue.
 - Before a long job, check how many days are left with `ws_list` or in the dashboard.
-- In job scripts, use `ws_find -F lab_pi_netid myproject` or the full `/scratch/g/...` path. The job check can see those, but not a path built from a variable or `ws_find` without `-F`.
 
 See [Using Data in a Job](../cluster/jobs/storage-job.md) for more.
 
@@ -102,7 +104,32 @@ A link opens like a normal file, so everything looks fine. But if you copy only 
 3. Check the copy before you delete anything. Run the same `find` command on the new folder. It should print nothing. Then open a few files.
 
 !!! note "Copies can be bigger than you expect"
-    With `L`, everything a link points to is copied in full. If a link points to a large shared dataset, you get your own copy of it. If you see `No such file or directory` during the copy, that link points to a file that no longer exists.
+    With `L`, everything a link points to is copied in full. If a link points to a large shared dataset, you get your own copy of it. If you see `No such file or directory` during the copy, that link points to a file that is not there anymore. If your lab's folder was just moved, the file may be in the new folder: look for it under `/scratch/g/pi_netid/pi_netid-migrated`.
+
+## File Permissions in a Workspace
+
+Files you create in a workspace can be changed by your whole lab, without `chmod`. Files you **bring in** can keep the permissions they had, depending on how you copy them:
+
+| How the file gets there                           | Can your lab change it?                |
+|---------------------------------------------------|----------------------------------------|
+| Made by you, a program, or a job in the workspace | Yes                                    |
+| `cp`, `cp -r`                                     | Yes                                    |
+| `cp -p`, `cp -a`, `mv`, `rsync`                   | Only if they could change the original |
+
+To copy a folder with `rsync` so your lab can change the files:
+
+```bash
+rsync -a --chmod=ug+rwX,o-rwx /group/pi_netid/work/inputs/ "$(ws_find myproject)"/inputs/
+```
+
+!!! warning "`rsync -a` can open your workspace to everyone"
+    `rsync -a folder/ workspace/` also copies the permissions of `folder` to the workspace itself. If everyone could read the folder, anyone with an RCC account who has the path can now read your workspace. The dashboard then shows **open to everyone** next to **Lab access**. The options above prevent it. To close a workspace again:
+
+    ```bash
+    chmod o-rwx "$(ws_find myproject)"
+    ```
+
+To let people outside your lab in, [share the workspace](#share-a-workspace) with them instead.
 
 ## Workspace Dashboard in Open OnDemand
 
@@ -118,18 +145,18 @@ Each workspace is shown as a card with its path, expiration date, and days left.
 
 If you belong to more than one lab, click the lab's name above the tabs to switch to it. If one of your labs does not use workspaces yet, the dashboard says so. Open that lab's `/scratch/g/pi_netid` folder from the **Files** menu instead.
 
-| Tab                | What it shows                                                                      |
-|--------------------|------------------------------------------------------------------------------------|
-| My workspaces      | Your own workspaces in this lab, the ones that expire first at the top             |
-| Lab workspaces     | Workspaces of other members of your lab that you can see                           |
-| Shared with me     | Workspaces that people outside your lab shared with you or with a group you're in  |
-| Recently expired   | Your expired or released workspaces that you can still restore                     |
+| Tab              | What it shows                                                                                   |
+|------------------|-------------------------------------------------------------------------------------------------|
+| My workspaces    | Your own workspaces in this lab, the ones that expire first at the top                          |
+| Lab workspaces   | Workspaces of other members of your lab that you can see                                        |
+| Shared with me   | Workspaces that people outside your lab shared with you or with a group you're in               |
+| Recently expired | Your expired or released workspaces that you can still restore. PIs also see their lab members' |
 
 ??? info "Reading a workspace card"
     - **Days left**, top right, changes color as the workspace gets closer to expiring: green while more than half of its time is left, yellow from the halfway point, and red in the last quarter. In the last 3 days it is never green, and on the last day it is always red and counts hours. Hover over it to see the exact time.
     - **The path**, such as `/scratch/g/jsmith/netid-rnaseq`, is the folder to use in your job scripts. Click **Copy** to copy it.
     - **Expires**, **Created**, and **Extensions left** are the same values `ws_list` shows.
-    - **Lab access** is *Read and write* (the default), *Read only*, or *No access* (private).
+    - **Lab access** is *Read and write* (the default), *Read only*, or *No access* (private). **open to everyone** next to it means anyone with an RCC account who has the path can read the workspace. See [File Permissions in a Workspace](#file-permissions-in-a-workspace).
     - **Shared with** lists people and groups outside your lab that you shared it with.
     - **Reminder emails** shows whether you get reminders, with a **Turn off** or **Turn on** link.
     - **Open in Files** and **Open in Terminal** open the workspace in OnDemand. **Extend...**, **Share...**, and **Release...** are described below.
@@ -189,6 +216,8 @@ Id: netid-myproject
     filesystem name      : lab_pi_netid
     available extensions : 1
 ```
+
+`ws_list` shows only your own workspaces. To see your lab's too, including the folder RCC moved your lab's files into, use `ws_list -g`.
 
 `filesystem name` is your lab. `available extensions` is 1 until you extend the workspace, then 0.
 
@@ -359,7 +388,7 @@ Release a workspace when you are done with it. The data is kept for the 14-day g
 
 ## Restore a Workspace
 
-If you released a workspace by mistake, or one expired and you still need the data, you can restore it yourself within the 14-day grace period. The files are put in a folder inside a workspace you choose, such as `/scratch/g/pi_netid/netid-restored/netid-myproject-1795570887`. Move or copy them from there.
+If you released a workspace by mistake, or one expired and you still need the data, you can restore it yourself within the 14-day grace period. The files are put in a folder inside a workspace you choose, such as `/scratch/g/pi_netid/netid-restored/netid-myproject-1795570887`. Move or copy them from there. Shortcuts (symbolic links) that contain the old full path stop working after a restore, because the files are in a new place.
 
 === "Dashboard"
 
@@ -460,15 +489,11 @@ Before those dates, copy what you need to your own lab's [group storage](rcc-sto
 
 ### Jobs and Email
 
-| Problem                                                      | What to do                                                                                                                                                                               |
-|--------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `JOB REJECTED: workspace ... expires on ...`                 | The job would still be running when the workspace expires. Follow a fix in the message. See [Job Time Limits](../cluster/jobs/running-jobs.md#job-time-limits-and-workspace-expiration). |
-| `JOB REJECTED: ... workspace that expired or was released`   | Restore the workspace with the steps in the message, then submit from the restored workspace.                                                                                            |
-| `WORKSPACE NOTICE: ... expires in N days`                    | Your job was accepted. Extend the workspace when you can, or copy what you need to group storage.                                                                                        |
-| `WORKSPACE WARNING: ... is not a workspace`                  | Your job was accepted, but it runs outside a workspace. Create a workspace and run your jobs there.                                                                                      |
-| Someone you shared with cannot find your workspace           | Send them the full path. Check they are listed in `ws_share list myproject` or under **Who has access**.                                                                                 |
-| You get reminder emails you don't want                       | Click **Turn off** from the link in the email, or run `ws_allocate -x --no-reminder myproject`.                                                                                          |
-| You did not get a reminder email                             | Check the card's **Reminder emails** line, or `ws_list -v`. Also check your spam folder.                                                                                                 |
-| A workspace expired or was released and you need the data    | Restore it within 14 days. See [Restore a Workspace](#restore-a-workspace).                                                                                                              |
+| Problem                                                   | What to do                                                                                               |
+|-----------------------------------------------------------|----------------------------------------------------------------------------------------------------------|
+| Someone you shared with cannot find your workspace        | Send them the full path. Check they are listed in `ws_share list myproject` or under **Who has access**. |
+| You get reminder emails you don't want                    | Click **Turn off** from the link in the email, or run `ws_allocate -x --no-reminder myproject`.          |
+| You did not get a reminder email                          | Check the card's **Reminder emails** line, or `ws_list -v`. Also check your spam folder.                 |
+| A workspace expired or was released and you need the data | Restore it within 14 days. See [Restore a Workspace](#restore-a-workspace).                              |
 
 --8<-- "includes/abbreviations.md"

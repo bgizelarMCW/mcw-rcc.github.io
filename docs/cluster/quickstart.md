@@ -74,7 +74,8 @@ The SLURM job script syntax is shown below. Just like previous clusters, every j
 #SBATCH --mail-user=NetID@mcw.edu # NetID is your username
 
 # run the job in your workspace
-cd "$(ws_find -F lab_PI_NetID myproject)"
+W=$(ws_find -F lab_PI_NetID myproject) || exit 1
+cd "$W" || exit 1
 
 echo "Starting at $(date)"
 echo "Job name: ${SLURM_JOB_NAME}, Job ID: ${SLURM_JOB_ID}"
@@ -89,7 +90,7 @@ Now I can submit my example job from the login node:
 sbatch test-job.slurm
 ```
 
-The job's `--time` must end before the workspace expires. See [Workspaces](../storage/workspaces.md#using-workspaces-in-jobs).
+Replace `PI_NetID` with your PI's username in both places. If you type the workspace or lab name wrong, the job stops right away and says so. The workspace must last longer than the job. See [Workspaces](../storage/workspaces.md#using-workspaces-in-jobs).
 
 Then I can check my job status:
 

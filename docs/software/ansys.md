@@ -65,4 +65,4 @@ cd /scratch/g/PI_NetID/NetID-fluent/example-job
 sbatch job-script.slurm
 ```
 
-The example above is a job request for 2 nodes with 16 cores per node. Please make sure to insert your PI's username for `PI_NetID` and your username for `NetID`. The workspace must not expire before the job's time limit ends, or the job is rejected.
+The example above is a job request for 2 nodes with 16 cores per node. Please make sure to insert your PI's username for `PI_NetID` and your username for `NetID`. The workspace must last longer than the job.

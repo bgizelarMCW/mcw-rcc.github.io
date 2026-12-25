@@ -51,6 +51,9 @@ Every project user account has a home directory located at `/home/{NetID}.{ProjI
 **Quota**: inherited from [/scratch](../storage/rcc-storage.md#scratch)  
 **Purge**: files may be deleted by admin after 90 days
 
+!!! danger "All of /scratch is erased on Tuesday, July 13, 2027"
+    This includes every project scratch directory. It cannot be recovered. Before then, move what your data use agreement lets you keep to the project's group directory, with your project account. Do not copy restricted data anywhere else. Questions: {{ support_email }}.
+
 Each project has a unique scratch directory located at `/scratch/g/{PINetID}/{ProjID}`. Please note, you must delete all data in your project scratch when your job is done.
 
 !!! warning "Encryption required"
